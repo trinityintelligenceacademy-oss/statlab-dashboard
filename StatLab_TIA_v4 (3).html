@@ -1,0 +1,965 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>StatLab TIA v3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*,::before,::after{box-sizing:border-box;border:0 solid #e5e7eb}
+html{-webkit-text-size-adjust:100%;font-family:'Crimson Pro',Georgia,serif;line-height:1.5}
+body{margin:0;background:#f7f5f0;color:#1f2937;min-height:100vh}
+:root{--gold:#c9a84c;--gold-dark:#8a6914;--gold-bg:#fffbeb;--gold-border:#c9a84c40;--ink:#0d1117}
+
+
+
+/* ===== HEADER ===== */
+header{position:sticky;top:0;z-index:50;background:var(--ink);border-bottom:1px solid var(--gold-border)}
+.header-inner{max-width:1152px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.brand-name{font-size:22px;font-weight:700;color:var(--gold);font-family:'Playfair Display',serif;letter-spacing:-.02em}
+.brand-tag{font-size:10px;padding:2px 8px;border-radius:4px;font-weight:700;letter-spacing:.1em;background:#c9a84c22;border:1px solid #c9a84c44;color:var(--gold);font-family:monospace}
+nav{display:flex;gap:4px;flex:1;align-items:center;flex-wrap:nowrap;overflow-x:auto}
+nav::-webkit-scrollbar{height:0}
+.nav-btn{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:500;border:1px solid transparent;cursor:pointer;transition:all .2s;background:none;color:#9ca3af;white-space:nowrap;font-family:'Crimson Pro',serif}
+.nav-btn.active{color:var(--gold);background:#c9a84c18;border-color:#c9a84c40}
+.nav-btn:hover:not(.active){color:#e5e7eb;background:#ffffff08}
+.nav-sep{color:#374151;font-size:12px;padding:0 2px}
+.ai-badge{font-size:11px;padding:4px 12px;border-radius:6px;background:#c9a84c15;border:1px solid #c9a84c40;color:var(--gold);flex-shrink:0;font-weight:500}
+
+/* ===== MAIN ===== */
+main{padding:24px;max-width:1152px;margin:0 auto}
+.section{max-width:896px;margin:0 auto}
+.section-header{margin-bottom:20px}
+.section-title{font-size:26px;font-weight:700;color:#1f2937;font-family:'Playfair Display',serif}
+.section-sub{font-size:14px;color:#6b7280;margin-top:4px}
+
+/* ===== CARDS ===== */
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:20px;box-shadow:0 1px 2px #0000000d}
+.card+.card{margin-top:16px}
+.card-title{font-weight:700;font-size:14px;color:#1f2937;margin-bottom:4px}
+.card-sub{font-size:12px;color:#9ca3af;margin-bottom:12px}
+
+/* ===== BUTTONS ===== */
+.btn-primary{padding:10px 28px;border-radius:8px;font-size:14px;font-weight:600;color:#fff;background:var(--ink);border:1px solid #c9a84c60;cursor:pointer;transition:all .2s;font-family:'Crimson Pro',serif}
+.btn-primary:hover{background:#1a2234}
+.btn-gold{padding:6px 14px;border-radius:6px;font-size:12px;font-weight:600;color:var(--gold-dark);background:var(--gold-bg);border:1px solid var(--gold-border);cursor:pointer;transition:all .2s}
+.btn-gold:hover{background:#fef3c7}
+.btn-outline{padding:6px 14px;border-radius:6px;font-size:12px;font-weight:500;color:#6b7280;background:#fff;border:1px solid #e5e7eb;cursor:pointer;transition:all .2s}
+.btn-outline:hover{background:#f9fafb}
+.btn-row{display:flex;justify-content:flex-end;margin-top:20px}
+
+/* ===== UPLOAD DROP ===== */
+.drop-zone{border:2px dashed #d1d5db;border-radius:12px;padding:40px;text-align:center;cursor:pointer;transition:all .2s}
+.drop-zone:hover,.drop-zone.over{border-color:var(--gold);background:#fffbeb4d}
+.drop-icon{font-size:36px;margin-bottom:10px}
+.drop-label{font-weight:600;color:#374151;font-size:15px}
+.drop-types{font-size:12px;color:#9ca3af;margin-top:4px}
+.file-pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;background:#fffbeb;border:1px solid #c9a84c40;border-radius:8px;margin-top:14px}
+.file-pill span{font-weight:600;font-size:13px;color:var(--gold-dark)}
+.file-pill small{font-size:11px;color:#9ca3af}
+input[type=file]{display:none}
+
+/* ===== TABLE PREVIEW ===== */
+.table-wrap{overflow-x:auto}
+table.preview{font-size:12px;width:100%;border-collapse:collapse}
+table.preview th{border:1px solid #e5e7eb;padding:6px 12px;background:#f9fafb;color:#374151;text-align:left;font-weight:600}
+table.preview td{border:1px solid #e5e7eb;padding:4px 12px;color:#6b7280}
+.more-rows{font-size:11px;color:#9ca3af;margin-top:6px}
+
+/* ===== CODEBOOK ===== */
+.tag-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tag-chip{font-size:11px;padding:3px 10px;border-radius:99px;border:1px solid #e5e7eb;color:#6b7280;cursor:pointer;transition:all .2s;background:#fff}
+.tag-chip:hover{border-color:var(--gold);color:var(--gold-dark)}
+.codebook-item{display:flex;align-items:center;gap:8px;font-size:12px;color:#6b7280;background:#f9fafb;border-radius:6px;padding:6px 12px;margin-bottom:4px}
+.codebook-item .del{color:#d1d5db;cursor:pointer;margin-left:auto;transition:color .15s}
+.codebook-item .del:hover{color:#f87171}
+.inline-row{display:flex;gap:8px;align-items:center}
+.inline-row input,.inline-row textarea{flex:1;font-size:13px;border:1px solid #e5e7eb;border-radius:8px;padding:8px 12px;font-family:'Crimson Pro',serif;outline:none;resize:vertical}
+.inline-row input:focus,.inline-row textarea:focus{border-color:var(--gold)}
+.full-input,.full-textarea{width:100%;font-size:13px;border:1px solid #e5e7eb;border-radius:8px;padding:8px 12px;font-family:'Crimson Pro',serif;outline:none;resize:vertical}
+.full-input:focus,.full-textarea:focus{border-color:var(--gold)}
+.full-textarea{min-height:60px}
+
+/* ===== OPTION GRID ===== */
+.opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt-btn{padding:12px;border-radius:10px;border:2px solid #e5e7eb;text-align:left;cursor:pointer;transition:all .2s;background:#fff}
+.opt-btn:hover{border-color:#c9a84c99}
+.opt-btn.selected{border-color:var(--gold);background:var(--gold-bg)}
+.opt-btn .opt-title{font-weight:600;font-size:13px;color:#1f2937}
+.opt-btn .opt-desc{font-size:11px;color:#9ca3af;margin-top:2px}
+.opt-btn.selected .opt-title{color:var(--gold-dark)}
+.check-mark{font-size:10px;font-weight:800;color:var(--gold);margin-top:4px}
+
+/* ===== STAT SELECTOR TABS ===== */
+.tab-bar{display:flex;border-bottom:1px solid #f3f4f6}
+.tab{flex:1;padding:12px;font-size:13px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;color:#6b7280;transition:all .2s;background:none;text-align:center;font-family:'Crimson Pro',serif}
+.tab.active{border-bottom-color:var(--gold);color:var(--gold-dark);background:#fffbeb50}
+.tab-badge{font-size:10px;padding:2px 6px;border-radius:99px;margin-left:4px;background:#c9a84c20;color:var(--gold-dark);font-weight:700}
+.group-block{border:1px solid #e5e7eb;border-radius:10px;overflow:hidden;margin-bottom:8px}
+.group-header{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:#f9fafb;cursor:pointer;transition:all .2s}
+.group-header:hover{background:#fffbeb}
+.group-name{font-size:12px;font-weight:700;color:#374151}
+.group-count{font-size:10px;padding:2px 6px;border-radius:99px;font-weight:700}
+.group-count.has{background:#c9a84c20;color:var(--gold-dark);border:1px solid #c9a84c40}
+.group-count.none{background:#f3f4f6;color:#9ca3af;border:1px solid #e5e7eb}
+.group-arrow{color:#9ca3af;font-size:12px;transition:transform .2s}
+.group-body{padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.stat-check{display:flex;align-items:flex-start;gap:8px;padding:8px;border-radius:8px;border:1px solid #e5e7eb;cursor:pointer;transition:all .2s;font-size:11px;line-height:1.3;color:#6b7280}
+.stat-check:hover{border-color:#c9a84c80}
+.stat-check.checked{border-color:var(--gold);background:var(--gold-bg);color:var(--gold-dark);font-weight:500}
+.stat-check input{margin-top:1px;accent-color:var(--gold);flex-shrink:0}
+.sel-all-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.sel-count{font-size:11px;color:#9ca3af;margin-left:auto}
+
+/* ===== LOADING ===== */
+.loading-box{text-align:center;padding:48px}
+.loading-icon{font-size:36px;margin-bottom:12px;display:inline-block;animation:bounce 1s infinite}
+@keyframes bounce{0%,100%{transform:translateY(-25%)}50%{transform:none}}
+.loading-title{font-size:18px;font-weight:600;color:#1f2937;margin-bottom:4px}
+.loading-sub{font-size:13px;color:#9ca3af;margin-bottom:20px}
+.progress-bar{width:256px;height:6px;background:#f3f4f6;border-radius:9999px;margin:0 auto;overflow:hidden}
+.progress-fill{height:100%;width:75%;border-radius:9999px;background:var(--gold);animation:pulse 2s cubic-bezier(.4,0,.6,1) infinite}
+@keyframes pulse{50%{opacity:.5}}
+.loading-steps{margin-top:16px;font-size:11px;color:#9ca3af;display:flex;flex-direction:column;gap:4px}
+.loading-steps .done{color:#6b7280}
+.loading-steps .cur{color:var(--gold)}
+
+/* ===== RESULTS ===== */
+.results-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px}
+.results-meta{font-size:12px;color:#9ca3af;margin-top:2px}
+.results-actions{display:flex;gap:8px}
+.output-bar{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;background:var(--ink)}
+.output-bar span{color:var(--gold);font-weight:600;font-size:12px}
+.output-content{padding:24px;font-size:13px;color:#1f2937;white-space:pre-wrap;font-family:'Courier New',monospace;line-height:1.7;overflow-x:auto;background:#fff}
+.empty-results{text-align:center;padding:48px;color:#9ca3af}
+.empty-results .ei{font-size:36px;margin-bottom:8px}
+
+/* ===== LEVEL PILLS ===== */
+.level-row{display:flex;flex-wrap:wrap;gap:8px}
+.level-btn{padding:6px 14px;border-radius:8px;font-size:13px;border:1px solid #e5e7eb;cursor:pointer;transition:all .2s;color:#6b7280;background:#fff}
+.level-btn.sel{border-color:var(--gold);background:var(--gold-bg);color:var(--gold-dark);font-weight:600}
+.level-btn:hover:not(.sel){border-color:#c9a84c80}
+
+/* ===== BINARY WARNING ===== */
+.warn-box{background:#fffbeb;border:1px solid #c9a84c30;border-radius:12px;padding:16px;font-size:14px;color:var(--gold-dark)}
+
+/* ===== EXPORT FORMAT SELECTOR ===== */
+.export-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;background:#f9fafb;border-top:1px solid #e5e7eb;border-radius:0 0 12px 12px}
+.export-bar label{font-size:12px;font-weight:600;color:#374151;white-space:nowrap}
+.export-btn-group{display:flex;gap:6px;flex-wrap:wrap}
+.export-fmt-btn{padding:6px 14px;border-radius:6px;font-size:12px;font-weight:600;border:1px solid #e5e7eb;background:#fff;color:#6b7280;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:5px}
+.export-fmt-btn:hover{border-color:var(--gold);color:var(--gold-dark)}
+.export-fmt-btn.pdf-btn:hover,.export-fmt-btn.pdf-btn.active{border-color:#ef4444;color:#b91c1c;background:#fef2f2}
+.export-fmt-btn.word-btn:hover,.export-fmt-btn.word-btn.active{border-color:#2563eb;color:#1d4ed8;background:#eff6ff}
+.export-fmt-btn.txt-btn:hover,.export-fmt-btn.txt-btn.active{border-color:#16a34a;color:#15803d;background:#f0fdf4}
+.export-fmt-btn.html-btn:hover,.export-fmt-btn.html-btn.active{border-color:#9333ea;color:#7e22ce;background:#faf5ff}
+.export-fmt-btn.md-btn:hover,.export-fmt-btn.md-btn.active{border-color:#d97706;color:#b45309;background:#fffbeb}
+
+/* ===== CLEAR DATASET ===== */
+.clear-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:6px;font-size:11px;font-weight:600;color:#dc2626;background:#fef2f2;border:1px solid #fca5a5;cursor:pointer;transition:all .2s;margin-left:8px}
+.clear-btn:hover{background:#fee2e2;border-color:#f87171}
+
+/* ===== MISC ===== */
+.space-y>*+*{margin-top:16px}
+.flex{display:flex}
+.items-center{align-items:center}
+.gap-2{gap:8px}
+.text-xs{font-size:12px}
+.text-gray{color:#6b7280}
+@media print{header,nav,.btn-row,.results-actions,.export-bar{display:none!important}.output-content{font-size:11px}}
+</style>
+</head>
+<body>
+
+
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <span class="brand-name">StatLab</span>
+      <span class="brand-tag">TIA v3</span>
+    </div>
+    <nav id="main-nav">
+      <button class="nav-btn active" onclick="goTo('upload')">Data</button>
+      <span class="nav-sep">›</span>
+      <button class="nav-btn" onclick="goTo('questionnaire')">Codebook</button>
+      <span class="nav-sep">›</span>
+      <button class="nav-btn" onclick="goTo('research')">Research</button>
+      <span class="nav-sep">›</span>
+      <button class="nav-btn" onclick="goTo('analysis')">Analysis</button>
+      <span class="nav-sep">›</span>
+      <button class="nav-btn" onclick="goTo('output')">Output</button>
+      <span class="nav-sep">›</span>
+      <button class="nav-btn" onclick="goTo('results')">Results</button>
+    </nav>
+    <span class="ai-badge">Claude AI</span>
+  </div>
+</header>
+
+<main id="app-main"></main>
+
+<script>
+// ===================== STATE =====================
+// API calls go through /api/analyze (Vercel serverless proxy)
+// Your real API key is stored safely in Vercel Environment Variables — NOT here.
+
+const state = {
+  activeTab: 'upload',
+  // Data
+  data: [], columns: [], fileName: '',
+  // Codebook
+  codebook: [], questionnaireText: '',
+  // Research
+  research: { topic:'', questions:'', hypothesis:'', methodology:'', level:'Undergraduate' },
+  // Analysis
+  analysis: { decisionMode:'claude', descriptive:[], inferential:[], advanced:[] },
+  // Output config
+  output: {
+    format:['apa7'], tableStyle:['spss'], apaTableFormat:['apa7table'],
+    chartStyle:['apa_chart'], withInterpretation:true,
+    interpretationStyle:'clear', includeCharts:false
+  },
+  // Results
+  results: '', analyzing: false,
+  // UI
+  openGroups: {},
+  activeStatTab: 'descriptive'
+};
+
+// ===================== NAV =====================
+const TABS = ['upload','questionnaire','research','analysis','output','results'];
+function goTo(tab) {
+  state.activeTab = tab;
+  // update nav
+  const btns = document.querySelectorAll('#main-nav .nav-btn');
+  const names = ['Data','Codebook','Research','Analysis','Output','Results'];
+  TABS.forEach((t,i) => {
+    if (btns[i*2]) btns[i*2].classList.toggle('active', t===tab);
+  });
+  render();
+}
+
+// ===================== STAT DEFINITIONS =====================
+const DESCRIPTIVE_GROUPS = {
+  'Central Tendency': ['Mean','Median','Mode','Weighted Mean','Geometric Mean','Harmonic Mean','Trimmed Mean'],
+  'Dispersion & Variability': ['Standard Deviation','Variance','Range','Interquartile Range (IQR)','Mean Absolute Deviation (MAD)','Coefficient of Variation (CV)','Standard Error of Mean'],
+  'Distribution Shape': ['Skewness','Kurtosis','Z-scores / Standardization','Normal Distribution Test (Shapiro-Wilk)','Normal Distribution Test (Kolmogorov-Smirnov)','Q-Q Plot Analysis'],
+  'Frequency & Position': ['Frequency Distribution','Relative Frequency','Cumulative Frequency','Percentiles & Quartiles','Deciles','Min / Max / Range Summary'],
+  'Association & Summary': ['Cross-tabulation / Contingency Table','Confidence Intervals','Boxplot Summary (Five-Number Summary)','Stem-and-Leaf Display','Correlation Matrix (Descriptive)']
+};
+const INFERENTIAL_GROUPS = {
+  'Parametric: Mean Comparisons': ['Independent Samples t-test','Paired Samples t-test','One-Sample t-test','One-Way ANOVA','Two-Way ANOVA (Factorial ANOVA)','Three-Way ANOVA','Repeated Measures ANOVA','Mixed-Design ANOVA (Split-Plot)','ANCOVA (Analysis of Covariance)','MANOVA (Multivariate ANOVA)','MANCOVA (Multivariate ANCOVA)','Welch\'s ANOVA (Unequal Variances)'],
+  'Parametric: Regression & Prediction': ['Simple Linear Regression','Multiple Linear Regression','Hierarchical / Sequential Regression','Polynomial Regression','Ridge Regression','Lasso Regression','Elastic Net Regression','Binary Logistic Regression','Multinomial Logistic Regression','Ordinal Logistic Regression','Poisson Regression','Negative Binomial Regression','Zero-Inflated Regression','Quantile Regression'],
+  'Parametric: Correlation': ['Pearson Correlation (r)','Partial Correlation','Semi-Partial Correlation','Point-Biserial Correlation','Phi Coefficient','Tetrachoric Correlation','Polychoric Correlation'],
+  'Non-Parametric: Rank-Based': ['Mann-Whitney U Test (Wilcoxon Rank-Sum)','Wilcoxon Signed-Rank Test','Kruskal-Wallis H Test','Friedman Test','Jonckheere-Terpstra Trend Test','Page\'s L Trend Test','Fligner-Killeen Test'],
+  'Non-Parametric: Categorical / Chi-Square': ['Chi-Square Test of Independence','Chi-Square Goodness of Fit','Fisher\'s Exact Test','McNemar Test','McNemar-Bowker Test','Cochran\'s Q Test','Binomial Test','Sign Test'],
+  'Non-Parametric: Correlation': ['Spearman Rank Correlation (rho)','Kendall\'s Tau','Goodman & Kruskal\'s Gamma','Somers\' D','Cramer\'s V'],
+  'Bayesian Inference': ['Bayesian t-test (BF10)','Bayesian ANOVA','Bayesian Regression','Bayesian Correlation','Bayesian Contingency Tables'],
+  'Effect Size & Power': ['Cohen\'s d','Eta-Squared','Partial Eta-Squared','Omega-Squared','Hedges\' g','Glass\'s Delta','Cohen\'s f','Cramer\'s V (effect)','Odds Ratio','Risk Ratio / Relative Risk','Number Needed to Treat (NNT)','Statistical Power Analysis (Post-hoc)','A Priori Sample Size Estimation'],
+  'Post-Hoc & Multiple Comparisons': ['Tukey\'s HSD','Bonferroni Correction','Sidak Correction','Scheffe Test','Games-Howell Test','Dunnett\'s Test','LSD (Least Significant Difference)','Newman-Keuls Test','Holm-Bonferroni Sequential Method','False Discovery Rate (FDR / Benjamini-Hochberg)']
+};
+const ADVANCED_GROUPS = {
+  'Structural & Factor Models': ['Confirmatory Factor Analysis (CFA)','Exploratory Factor Analysis (EFA)','Structural Equation Modeling (SEM)','Path Analysis','Higher-Order CFA','Bifactor Model','Exploratory SEM (ESEM)','Principal Component Analysis (PCA)','Canonical Correlation Analysis'],
+  'Mediation & Moderation': ['Mediation Analysis (Baron & Kenny)','Mediation Analysis (Hayes PROCESS)','Moderation Analysis (Interaction Effects)','Moderated Mediation (Conditional Process)','Mediated Moderation','Polynomial Regression + Response Surface Analysis'],
+  'Reliability & Measurement': ['Cronbach\'s Alpha','McDonald\'s Omega','Composite Reliability (CR)','Average Variance Extracted (AVE)','Split-Half Reliability (Spearman-Brown)','Test-Retest Reliability (ICC)','Inter-Rater Reliability (Cohen\'s Kappa)','Weighted Kappa','Fleiss\' Kappa (Multiple Raters)','Intra-Class Correlation (ICC)','Generalizability Theory (G-Theory)','Item-Total Correlation','Classical Test Theory (CTT)','Item Response Theory (IRT) - Rasch Model','IRT 2-Parameter Logistic (2PL)','IRT 3-Parameter Logistic (3PL)','Differential Item Functioning (DIF)','Standard Error of Measurement (SEM)','Convergent Validity (CFA-based)','Discriminant Validity (HTMT Criterion)','Content Validity Ratio (CVR)','Face Validity Assessment'],
+  'Multilevel & Longitudinal': ['Multilevel Modeling / HLM (2-Level)','Multilevel Modeling / HLM (3-Level)','Growth Curve Modeling (LGM)','Latent Class Analysis (LCA)','Latent Profile Analysis (LPA)','Latent Transition Analysis (LTA)','Cross-Lagged Panel Model (CLPM)','Random Intercept CLPM (RI-CLPM)','Autoregressive Latent Trajectory Model (ALT)'],
+  'Classification & Clustering': ['Cluster Analysis (k-Means)','Hierarchical Cluster Analysis (Ward\'s, Complete, Average)','Discriminant Analysis (LDA)','Quadratic Discriminant Analysis (QDA)','K-Nearest Neighbor (KNN)','Mixture Models (Gaussian)'],
+  'Survival & Time Series': ['Kaplan-Meier Survival Analysis','Cox Proportional Hazards Regression','Log-Rank Test','Time Series Analysis (ARIMA)','ARMA / SARIMA','Interrupted Time Series Analysis'],
+  'Multivariate & Causal Inference': ['Hierarchical Regression','Ridge / Lasso / ElasticNet','Meta-Analysis (Fixed Effects)','Meta-Analysis (Random Effects)','Meta-Regression','Propensity Score Matching (PSM)','Instrumental Variables (2SLS)','Difference-in-Differences (DiD)','Regression Discontinuity Design (RDD)']
+};
+const ALL_GROUPS = { descriptive: DESCRIPTIVE_GROUPS, inferential: INFERENTIAL_GROUPS, advanced: ADVANCED_GROUPS };
+
+// ===================== HELPERS =====================
+function parseCSV(text) {
+  const lines = text.trim().split('\n');
+  if (!lines.length) return { data:[], columns:[] };
+  const sep = lines[0].includes('\t') ? '\t' : ',';
+  const cols = lines[0].split(sep).map(c => c.trim().replace(/^"|"$/g,''));
+  const data = lines.slice(1).map(line => {
+    const vals = line.split(sep).map(v => v.trim().replace(/^"|"$/g,''));
+    const row = {};
+    cols.forEach((c,i) => row[c] = vals[i] ?? '');
+    return row;
+  });
+  return { data, columns: cols };
+}
+
+function toggleStat(type, name) {
+  const arr = state.analysis[type];
+  if (arr.includes(name)) state.analysis[type] = arr.filter(x => x!==name);
+  else state.analysis[type] = [...arr, name];
+  render();
+}
+
+function toggleOutput(key, id) {
+  const arr = state.output[key];
+  if (arr.includes(id)) state.output[key] = arr.filter(x => x!==id);
+  else state.output[key] = [...arr, id];
+  render();
+}
+
+function selectAll(type) {
+  const all = Object.values(ALL_GROUPS[type]).flat();
+  state.analysis[type] = all;
+  render();
+}
+function clearAll(type) {
+  state.analysis[type] = [];
+  render();
+}
+
+function clearDataset() {
+  state.data = []; state.columns = []; state.fileName = '';
+  // reset the file input if present
+  const fi = document.getElementById('file-input');
+  if (fi) fi.value = '';
+  render();
+}
+
+function h(tag, attrs, ...children) {
+  const el = document.createElement(tag);
+  if (attrs) Object.entries(attrs).forEach(([k,v]) => {
+    if (k === 'className') el.className = v;
+    else if (k.startsWith('on')) el[k] = v;
+    else el.setAttribute(k, v);
+  });
+  children.flat().forEach(c => {
+    if (c == null) return;
+    if (typeof c === 'string' || typeof c === 'number') el.appendChild(document.createTextNode(String(c)));
+    else el.appendChild(c);
+  });
+  return el;
+}
+
+// ===================== RENDER SECTIONS =====================
+
+function renderUpload() {
+  const div = h('div', {className:'section space-y'});
+
+  // Header
+  div.appendChild(h('div', {className:'section-header'}, 
+    h('h2', {className:'section-title'}, 'Upload Dataset'),
+    h('p', {className:'section-sub'}, 'Supports CSV, TSV, XLSX, SPSS .sav, Stata .dta, JSON, ODS, ARFF, and more')
+  ));
+
+  // Drop zone
+  const fileInput = h('input', {type:'file', accept:'.csv,.tsv,.txt,.xlsx,.xls,.sav,.dta,.json,.ods,.dat,.por,.syd,.rec,.fwf,.arff', id:'file-input'});
+  const drop = h('div', {className:'drop-zone', id:'drop-zone'},
+    fileInput,
+    h('div', {className:'drop-icon'}, '📂'),
+    h('p', {className:'drop-label'}, 'Drop your dataset here or click to browse'),
+    h('p', {className:'drop-types'}, 'CSV · TSV · TXT · XLSX · XLS · SAV (SPSS) · DTA (Stata) · JSON · ODS · DAT · ARFF')
+  );
+  if (state.fileName) {
+    const pillRow = h('div', {style:'display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-top:14px'});
+    pillRow.appendChild(h('div', {className:'file-pill', style:'margin-top:0'},
+      h('span', {}, '✓ ' + state.fileName),
+      state.data.length > 0 ? h('small', {}, '· '+state.data.length+' rows × '+state.columns.length+' cols') : null
+    ));
+    const clrBtn = h('button', {className:'clear-btn'}, '✕ Clear Dataset');
+    clrBtn.onclick = (e) => { e.stopPropagation(); if(confirm('Remove the current dataset and start over?')) clearDataset(); };
+    pillRow.appendChild(clrBtn);
+    drop.appendChild(pillRow);
+  }
+  drop.onclick = () => fileInput.click();
+  drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+  drop.ondragleave = () => drop.classList.remove('over');
+  drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); handleFile(e.dataTransfer.files[0]); };
+  fileInput.onchange = e => handleFile(e.target.files[0]);
+  div.appendChild(drop);
+
+  // Preview
+  if (state.data.length > 0 && state.columns.length > 0) {
+    const card = h('div', {className:'card'});
+    card.appendChild(h('div', {className:'card-title'}, 'Data Preview'));
+    const wrap = h('div', {className:'table-wrap'});
+    const tbl = h('table', {className:'preview'});
+    const thead = h('thead', {}); 
+    const hrow = h('tr', {});
+    state.columns.forEach(c => hrow.appendChild(h('th', {}, c)));
+    thead.appendChild(hrow); tbl.appendChild(thead);
+    const tbody = h('tbody', {});
+    state.data.slice(0,5).forEach(row => {
+      const tr = h('tr', {});
+      state.columns.forEach(c => tr.appendChild(h('td', {}, row[c])));
+      tbody.appendChild(tr);
+    });
+    tbl.appendChild(tbody); wrap.appendChild(tbl); card.appendChild(wrap);
+    if (state.data.length > 5) card.appendChild(h('p', {className:'more-rows'}, '…and '+(state.data.length-5)+' more rows'));
+    div.appendChild(card);
+  }
+
+  if (state.fileName && state.columns.length === 0) {
+    div.appendChild(h('div', {className:'warn-box'},
+      h('strong', {}, 'Binary/proprietary file detected: '), state.fileName, ' — describe variables in the Codebook step for Claude to interpret.'
+    ));
+  }
+
+  if (state.fileName) {
+    const row = h('div', {className:'btn-row'});
+    const btn = h('button', {className:'btn-primary'}, 'Continue →');
+    btn.onclick = () => goTo('questionnaire');
+    row.appendChild(btn); div.appendChild(row);
+  }
+
+  return div;
+}
+
+function handleFile(file) {
+  if (!file) return;
+  state.fileName = file.name;
+  const ext = file.name.split('.').pop()?.toLowerCase() || '';
+  if (['csv','tsv','txt'].includes(ext)) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const { data, columns } = parseCSV(e.target.result);
+      state.data = data; state.columns = columns;
+      render();
+    };
+    reader.readAsText(file);
+  } else {
+    state.data = []; state.columns = [];
+    render();
+  }
+}
+
+function renderQuestionnaire() {
+  const div = h('div', {className:'section space-y'});
+  div.appendChild(h('div', {className:'section-header'},
+    h('h2', {className:'section-title'}, 'Questionnaire & Codebook'),
+    h('p', {className:'section-sub'}, 'Describe your variables so Claude understands the data structure.')
+  ));
+
+  // Codebook card
+  const card1 = h('div', {className:'card'});
+  card1.appendChild(h('div', {className:'card-title'}, 'Variable Codebook'));
+  card1.appendChild(h('div', {className:'card-sub'}, 'Add variable labels, scale types, response options, or coding notes.'));
+  
+  if (state.columns.length > 0) {
+    const tags = h('div', {className:'tag-list'});
+    state.columns.forEach(col => {
+      const chip = h('button', {className:'tag-chip'}, '+ ' + col);
+      chip.onclick = () => {
+        if (!state.codebook.includes(col+': ')) state.codebook.push(col + ': ');
+        render();
+      };
+      tags.appendChild(chip);
+    });
+    card1.appendChild(tags);
+  }
+
+  state.codebook.forEach((item, idx) => {
+    const row = h('div', {className:'codebook-item'}, h('span', {}, item));
+    const del = h('span', {className:'del'}, '✕');
+    del.onclick = () => { state.codebook.splice(idx,1); render(); };
+    row.appendChild(del); card1.appendChild(row);
+  });
+
+  const irow = h('div', {className:'inline-row'});
+  const inp = h('input', {placeholder:'e.g. Q1: Likert 1-5 (Strongly disagree to Strongly agree)'});
+  const addbtn = h('button', {className:'btn-gold'}, 'Add');
+  addbtn.onclick = () => {
+    if (inp.value.trim()) { state.codebook.push(inp.value.trim()); inp.value=''; render(); }
+  };
+  inp.onkeydown = e => { if (e.key === 'Enter') addbtn.click(); };
+  irow.appendChild(inp); irow.appendChild(addbtn);
+  card1.appendChild(irow);
+  div.appendChild(card1);
+
+  // Questionnaire card
+  const card2 = h('div', {className:'card'});
+  card2.appendChild(h('div', {className:'card-title'}, 'Questionnaire / Survey Instrument'));
+  card2.appendChild(h('div', {className:'card-sub'}, 'Paste the full questionnaire, survey items, or instrument text here (optional).'));
+  const ta = h('textarea', {className:'full-textarea', style:'min-height:120px', placeholder:'Paste survey/questionnaire text here...'});
+  ta.value = state.questionnaireText;
+  ta.oninput = () => { state.questionnaireText = ta.value; };
+  card2.appendChild(ta);
+  div.appendChild(card2);
+
+  const row = h('div', {className:'btn-row'});
+  const btn = h('button', {className:'btn-primary'}, 'Continue →');
+  btn.onclick = () => goTo('research');
+  row.appendChild(btn); div.appendChild(row);
+  return div;
+}
+
+function renderResearch() {
+  const div = h('div', {className:'section space-y'});
+  div.appendChild(h('div', {className:'section-header'},
+    h('h2', {className:'section-title'}, 'Research Context'),
+    h('p', {className:'section-sub'}, 'Provide context so Claude frames the analysis appropriately.')
+  ));
+
+  const fields = [
+    ['topic', 'Research Topic / Title', 'e.g. The effect of study habits on academic performance'],
+    ['questions', 'Research Questions', 'e.g. Is there a significant relationship between study hours and GPA?'],
+    ['hypothesis', 'Hypotheses', 'e.g. H1: Study hours positively predict GPA (p < .05)'],
+    ['methodology', 'Methodology / Study Design', 'e.g. Cross-sectional survey, 250 participants, stratified sampling']
+  ];
+  fields.forEach(([key, label, ph]) => {
+    const card = h('div', {className:'card'});
+    card.appendChild(h('label', {className:'card-title', style:'display:block;margin-bottom:8px'}, label));
+    const ta = h('textarea', {className:'full-textarea', placeholder: ph});
+    ta.value = state.research[key];
+    ta.oninput = () => { state.research[key] = ta.value; };
+    card.appendChild(ta);
+    div.appendChild(card);
+  });
+
+  const levelCard = h('div', {className:'card'});
+  levelCard.appendChild(h('div', {className:'card-title', style:'margin-bottom:10px'}, 'Academic Level'));
+  const lr = h('div', {className:'level-row'});
+  ['High School','Undergraduate','Postgraduate (Masters)','Doctoral (PhD)','Professional / Academic Publication'].forEach(lv => {
+    const btn = h('button', {className:'level-btn' + (state.research.level===lv?' sel':'')}, lv);
+    btn.onclick = () => { state.research.level = lv; render(); };
+    lr.appendChild(btn);
+  });
+  levelCard.appendChild(lr);
+  div.appendChild(levelCard);
+
+  const row = h('div', {className:'btn-row'});
+  const btn = h('button', {className:'btn-primary'}, 'Continue →');
+  btn.onclick = () => goTo('analysis');
+  row.appendChild(btn); div.appendChild(row);
+  return div;
+}
+
+function renderAnalysis() {
+  const div = h('div', {className:'section space-y'});
+  div.appendChild(h('div', {className:'section-header'},
+    h('h2', {className:'section-title'}, 'Analysis Options'),
+    h('p', {className:'section-sub'}, 'Select who decides the analysis, and choose your statistical tests.')
+  ));
+
+  // Decision mode
+  const card1 = h('div', {className:'card'});
+  card1.appendChild(h('div', {className:'card-title', style:'margin-bottom:12px'}, 'Who Decides the Analysis Method?'));
+  const og = h('div', {className:'opt-grid'});
+  [{val:'claude',label:'Let Claude Decide',desc:'Claude selects the most appropriate tests based on your data and research questions'},
+   {val:'user',label:"I'll Choose Manually",desc:'Select specific tests from the comprehensive list below'}]
+  .forEach(opt => {
+    const b = h('div', {className:'opt-btn'+(state.analysis.decisionMode===opt.val?' selected':'')},
+      h('div', {className:'opt-title'}, opt.label),
+      h('div', {className:'opt-desc'}, opt.desc)
+    );
+    if (state.analysis.decisionMode===opt.val) b.appendChild(h('div', {className:'check-mark'}, '✓ Selected'));
+    b.onclick = () => { state.analysis.decisionMode = opt.val; render(); };
+    og.appendChild(b);
+  });
+  card1.appendChild(og);
+  div.appendChild(card1);
+
+  // Manual selector
+  if (state.analysis.decisionMode === 'user') {
+    const selCard = h('div', {className:'card', style:'padding:0;overflow:hidden'});
+    const tabBar = h('div', {className:'tab-bar'});
+    const tabs = [
+      {key:'descriptive',label:'Descriptive'},
+      {key:'inferential',label:'Inferential'},
+      {key:'advanced',label:'Advanced'}
+    ];
+    tabs.forEach(tab => {
+      const cnt = state.analysis[tab.key].length;
+      const total = Object.values(ALL_GROUPS[tab.key]).flat().length;
+      const t = h('button', {className:'tab'+(state.activeStatTab===tab.key?' active':'')},
+        tab.label,
+        cnt > 0 ? h('span', {className:'tab-badge'}, cnt+'/'+total) : null
+      );
+      t.onclick = () => { state.activeStatTab = tab.key; render(); };
+      tabBar.appendChild(t);
+    });
+    selCard.appendChild(tabBar);
+
+    const body = h('div', {style:'padding:16px'});
+    const type = state.activeStatTab;
+    const groups = ALL_GROUPS[type];
+    const allItems = Object.values(groups).flat();
+    const selRow = h('div', {className:'sel-all-row'});
+    const saBtn = h('button', {className:'btn-gold'}, 'Select All');
+    saBtn.onclick = () => selectAll(type);
+    const clBtn = h('button', {className:'btn-outline'}, 'Clear All');
+    clBtn.onclick = () => clearAll(type);
+    const cnt = h('span', {className:'sel-count'}, state.analysis[type].length + ' selected');
+    selRow.appendChild(saBtn); selRow.appendChild(clBtn); selRow.appendChild(cnt);
+    body.appendChild(selRow);
+
+    Object.entries(groups).forEach(([groupName, items]) => {
+      const selInGroup = items.filter(x => state.analysis[type].includes(x)).length;
+      const isOpen = state.openGroups[type+'_'+groupName] !== false;
+      const gb = h('div', {className:'group-block'});
+      const gh = h('div', {className:'group-header'});
+      gh.appendChild(h('span', {className:'group-name'}, groupName));
+      const gc = h('span', {className:'group-count '+(selInGroup>0?'has':'none')}, selInGroup+'/'+items.length);
+      gh.appendChild(gc);
+      const ga = h('span', {className:'group-arrow'}, isOpen ? '▾' : '▸');
+      gh.appendChild(ga);
+      gh.onclick = () => {
+        state.openGroups[type+'_'+groupName] = !isOpen;
+        render();
+      };
+      gb.appendChild(gh);
+      if (isOpen) {
+        const gbody = h('div', {className:'group-body'});
+        items.forEach(item => {
+          const checked = state.analysis[type].includes(item);
+          const lbl = h('label', {className:'stat-check'+(checked?' checked':'')});
+          const cb = h('input', {type:'checkbox'});
+          cb.checked = checked;
+          cb.onchange = () => toggleStat(type, item);
+          lbl.appendChild(cb);
+          lbl.appendChild(document.createTextNode(item));
+          gbody.appendChild(lbl);
+        });
+        gb.appendChild(gbody);
+      }
+      body.appendChild(gb);
+    });
+    selCard.appendChild(body);
+    div.appendChild(selCard);
+  }
+
+  const row = h('div', {className:'btn-row'});
+  const btn = h('button', {className:'btn-primary'}, 'Continue →');
+  btn.onclick = () => goTo('output');
+  row.appendChild(btn); div.appendChild(row);
+  return div;
+}
+
+function renderOutput() {
+  const div = h('div', {className:'section space-y'});
+  div.appendChild(h('div', {className:'section-header'},
+    h('h2', {className:'section-title'}, 'Output Settings'),
+    h('p', {className:'section-sub'}, 'Configure how your results should be formatted and presented.')
+  ));
+
+  function optSection(title, desc, key, opts) {
+    const card = h('div', {className:'card'});
+    card.appendChild(h('div', {className:'card-title'}, title));
+    card.appendChild(h('div', {className:'card-sub'}, desc));
+    const grid = h('div', {className:'opt-grid'});
+    opts.forEach(opt => {
+      const b = h('div', {className:'opt-btn'+(state.output[key].includes(opt.id)?' selected':'')},
+        h('div', {className:'opt-title'}, opt.label),
+        h('div', {className:'opt-desc'}, opt.desc)
+      );
+      if (state.output[key].includes(opt.id)) b.appendChild(h('div', {className:'check-mark'}, '✓ Selected'));
+      b.onclick = () => toggleOutput(key, opt.id);
+      grid.appendChild(b);
+    });
+    card.appendChild(grid);
+    return card;
+  }
+
+  div.appendChild(optSection('Citation & Reporting Format', 'Controls in-text statistics reporting style.', 'format', [
+    {id:'apa7',label:'APA 7th Edition',desc:'American Psychological Association, latest (2020)'},
+    {id:'apa6',label:'APA 6th Edition',desc:'American Psychological Association, 6th ed. (2010)'},
+    {id:'chicago',label:'Chicago Style',desc:'Chicago Manual of Style, 17th edition'},
+    {id:'harvard',label:'Harvard Style',desc:'Harvard referencing & reporting format'},
+    {id:'ama',label:'AMA Style',desc:'American Medical Association format'},
+    {id:'vancouver',label:'Vancouver Style',desc:'ICMJE/Vancouver biomedical format'}
+  ]));
+
+  div.appendChild(optSection('Table Output Style', 'Select which software\'s output format to replicate.', 'tableStyle', [
+    {id:'spss',label:'Exact SPSS Style',desc:'Replicates IBM SPSS Statistics output'},
+    {id:'r',label:'Exact R Style',desc:'Matches R/RStudio console output and summary() format'},
+    {id:'stata',label:'Exact Stata Style',desc:'Replicates Stata output format with standard notation'},
+    {id:'excel',label:'Excel / Clean Table',desc:'Clean tabular format suitable for Word/Excel insertion'},
+    {id:'sas',label:'Exact SAS Style',desc:'Replicates SAS PROC output format'},
+    {id:'jasp',label:'JASP Style',desc:'Clean publication-ready JASP-style tables'}
+  ]));
+
+  div.appendChild(optSection('APA Table Formatting', 'Select APA edition(s) for table layout, borders, column headers, and notes.', 'apaTableFormat', [
+    {id:'apa7table',label:'APA 7th Table Format',desc:'3-line borders, \'Note.\' below table, no vertical lines'},
+    {id:'apa6table',label:'APA 6th Table Format',desc:'Horizontal lines only, \'Note.\' italicized, classic layout'},
+    {id:'amaTable',label:'AMA Table Format',desc:'Title above, footnotes below with superscript letters'},
+    {id:'vancouverTable',label:'Vancouver Table Format',desc:'Numbered footnotes, compact biomedical style'}
+  ]));
+
+  div.appendChild(optSection('Charts & Graphs Style', 'Select the visual style(s) for generated charts.', 'chartStyle', [
+    {id:'apa_chart',label:'APA-Styled Charts',desc:'Grayscale, minimal, publication-ready per APA guidelines'},
+    {id:'color_chart',label:'Color Publication Charts',desc:'Polished color charts for journal submissions'},
+    {id:'spss_chart',label:'SPSS-Style Charts',desc:'Replicates the visual style of SPSS output charts'},
+    {id:'minimal_chart',label:'Minimalist / Clean',desc:'Simple, modern, distraction-free chart style'}
+  ]));
+
+  // Charts include?
+  const chartsCard = h('div', {className:'card'});
+  chartsCard.appendChild(h('div', {className:'card-title'}, 'Charts & Graphs Output'));
+  chartsCard.appendChild(h('div', {className:'card-sub'}, 'Should the output include visual charts and graphs alongside tables?'));
+  const cg = h('div', {className:'opt-grid'});
+  [{val:true,label:'Include Charts & Graphs',desc:'Output includes relevant visualizations (bar charts, histograms, scatterplots, etc.)'},
+   {val:false,label:'Tables Only',desc:'Output contains only statistical tables, no graphical output'}]
+  .forEach(opt => {
+    const b = h('div', {className:'opt-btn'+(state.output.includeCharts===opt.val?' selected':'')},
+      h('div', {className:'opt-title'}, opt.label),
+      h('div', {className:'opt-desc'}, opt.desc)
+    );
+    if (state.output.includeCharts===opt.val) b.appendChild(h('div', {className:'check-mark'}, '✓ Selected'));
+    b.onclick = () => { state.output.includeCharts = opt.val; render(); };
+    cg.appendChild(b);
+  });
+  chartsCard.appendChild(cg);
+  div.appendChild(chartsCard);
+
+  // Interpretation
+  const interpCard = h('div', {className:'card'});
+  interpCard.appendChild(h('div', {className:'card-title'}, 'Written Interpretation'));
+  interpCard.appendChild(h('div', {className:'card-sub'}, 'Should each statistical result include a written interpretation?'));
+  const ig = h('div', {className:'opt-grid', style:'margin-bottom:12px'});
+  [{val:true,label:'Include Interpretation',desc:'Each result includes a written interpretation paragraph'},
+   {val:false,label:'Tables Only',desc:'Output contains only statistical tables, no written narrative'}]
+  .forEach(opt => {
+    const b = h('div', {className:'opt-btn'+(state.output.withInterpretation===opt.val?' selected':'')},
+      h('div', {className:'opt-title'}, opt.label),
+      h('div', {className:'opt-desc'}, opt.desc)
+    );
+    if (state.output.withInterpretation===opt.val) b.appendChild(h('div', {className:'check-mark'}, '✓ Selected'));
+    b.onclick = () => { state.output.withInterpretation = opt.val; render(); };
+    ig.appendChild(b);
+  });
+  interpCard.appendChild(ig);
+  if (state.output.withInterpretation) {
+    interpCard.appendChild(h('div', {className:'card-sub', style:'font-weight:600;margin-bottom:8px'}, 'Interpretation Writing Style'));
+    const sg = h('div', {className:'opt-grid'});
+    [{id:'clear',label:'Clear & Plain Language',desc:'Simple, accessible writing for general readers and students'},
+     {id:'academic',label:'Formal Academic Style',desc:'Third-person, discipline-appropriate scholarly language'},
+     {id:'technical',label:'Technical / Expert Style',desc:'Statistical terminology, precise notation, expert audience'},
+     {id:'journalist',label:'Journalist / Lay Style',desc:'Non-technical narrative for general audience communication'}]
+    .forEach(opt => {
+      const b = h('div', {className:'opt-btn'+(state.output.interpretationStyle===opt.id?' selected':'')},
+        h('div', {className:'opt-title'}, opt.label),
+        h('div', {className:'opt-desc'}, opt.desc)
+      );
+      if (state.output.interpretationStyle===opt.id) b.appendChild(h('div', {className:'check-mark'}, '✓ Selected'));
+      b.onclick = () => { state.output.interpretationStyle = opt.id; render(); };
+      sg.appendChild(b);
+    });
+    interpCard.appendChild(sg);
+  }
+  div.appendChild(interpCard);
+
+  const row = h('div', {className:'btn-row'});
+  const btn = h('button', {className:'btn-primary'}, '🚀 Run Analysis');
+  btn.onclick = runAnalysis;
+  row.appendChild(btn); div.appendChild(row);
+  return div;
+}
+
+// ===================== EXPORT HELPERS =====================
+function exportResult(fmt) {
+  const raw = state.results;
+  const topic = (state.research.topic||'Analysis').replace(/\s+/g,'_').slice(0,30);
+  if (fmt === 'txt') {
+    const blob = new Blob([raw], {type:'text/plain'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href=url; a.download='StatLab_TIA_'+topic+'.txt'; a.click(); URL.revokeObjectURL(url);
+  } else if (fmt === 'md') {
+    const blob = new Blob([raw], {type:'text/markdown'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href=url; a.download='StatLab_TIA_'+topic+'.md'; a.click(); URL.revokeObjectURL(url);
+  } else if (fmt === 'html') {
+    const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>StatLab TIA — ${state.research.topic||'Analysis'}</title><style>body{font-family:Georgia,serif;max-width:860px;margin:40px auto;padding:0 24px;line-height:1.7;color:#1f2937}h1{font-size:26px;border-bottom:2px solid #c9a84c;padding-bottom:8px}pre{background:#f9fafb;padding:20px;border-radius:8px;white-space:pre-wrap;font-size:13px;font-family:'Courier New',monospace}@media print{body{margin:0}}</style></head><body><h1>StatLab TIA — ${state.research.topic||'Analysis'}</h1><pre>${raw.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</pre></body></html>`;
+    const blob = new Blob([html], {type:'text/html'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href=url; a.download='StatLab_TIA_'+topic+'.html'; a.click(); URL.revokeObjectURL(url);
+  } else if (fmt === 'pdf') {
+    // Use browser print-to-PDF
+    const win = window.open('','_blank');
+    win.document.write(`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>StatLab TIA — ${state.research.topic||'Analysis'}</title><style>body{font-family:Georgia,serif;max-width:860px;margin:32px auto;padding:0 24px;line-height:1.7;color:#1f2937}h1{font-size:22px;border-bottom:2px solid #c9a84c;padding-bottom:6px}pre{background:#f9fafb;padding:16px;border-radius:6px;white-space:pre-wrap;font-size:11px;font-family:'Courier New',monospace}@media print{button{display:none}body{margin:0}}</style></head><body><h1>StatLab TIA — ${state.research.topic||'Analysis'}</h1><pre>${raw.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</pre><script>window.onload=()=>setTimeout(()=>window.print(),400);<\/script></body></html>`);
+    win.document.close();
+  } else if (fmt === 'word') {
+    // RTF wrapped as .doc so Word opens it natively
+    const rtf = `{\\rtf1\\ansi\\deff0{\\fonttbl{\\f0 Georgia;}}{\\f0\\fs24 ${raw.replace(/\\/g,'\\\\').replace(/\{/g,'\\{').replace(/\}/g,'\\}').replace(/\n/g,'\\line\n').replace(/[^\x00-\x7F]/g,(c)=>`\\u${c.charCodeAt(0)}?`)}}`;
+    const blob = new Blob([rtf], {type:'application/rtf'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href=url; a.download='StatLab_TIA_'+topic+'.rtf'; a.click(); URL.revokeObjectURL(url);
+  }
+}
+
+function renderResults() {
+  const div = h('div', {className:'section'});
+  const fmts = state.output.format.join(', ').toUpperCase() || 'APA7';
+  const tbls = state.output.tableStyle.join(', ').toUpperCase() || 'SPSS';
+
+  const hdr = h('div', {className:'results-header'});
+  const left = h('div', {},
+    h('h2', {className:'section-title'}, 'Analysis Results'),
+    h('p', {className:'results-meta'}, fmts + ' · ' + tbls + (state.output.withInterpretation?' · With Interpretation':' · Tables Only') + (state.output.includeCharts?' · Charts Included':''))
+  );
+  hdr.appendChild(left);
+  if (state.results && !state.analyzing) {
+    const acts = h('div', {className:'results-actions'});
+    const cpBtn = h('button', {className:'btn-gold'}, '📋 Copy');
+    cpBtn.onclick = () => navigator.clipboard.writeText(state.results).then(() => { cpBtn.textContent='✓ Copied!'; setTimeout(()=>cpBtn.textContent='📋 Copy',2000); });
+    acts.appendChild(cpBtn);
+    hdr.appendChild(acts);
+  }
+  div.appendChild(hdr);
+
+  if (state.analyzing) {
+    const box = h('div', {className:'card loading-box'});
+    box.appendChild(h('div', {className:'loading-icon'}, '🔮'));
+    box.appendChild(h('div', {className:'loading-title'}, 'Running Statistical Analysis…'));
+    box.appendChild(h('div', {className:'loading-sub'}, 'Claude is processing your data and generating results'));
+    const pb = h('div', {className:'progress-bar'});
+    pb.appendChild(h('div', {className:'progress-fill'}));
+    box.appendChild(pb);
+    const steps = h('div', {className:'loading-steps'});
+    steps.appendChild(h('div', {className:'done'}, '✓ Data imported and validated'));
+    steps.appendChild(h('div', {className:'done'}, '✓ Research context analyzed'));
+    steps.appendChild(h('div', {className:'cur'}, '↻ Computing statistics…'));
+    box.appendChild(steps);
+    div.appendChild(box);
+  } else if (!state.results) {
+    const empty = h('div', {className:'card empty-results'});
+    empty.appendChild(h('div', {className:'ei'}, '📊'));
+    empty.appendChild(h('div', {style:'font-weight:500'}, 'No results yet'));
+    empty.appendChild(h('div', {style:'font-size:13px;margin-top:4px'}, 'Complete the setup steps and click Run Analysis to see your results here.'));
+    div.appendChild(empty);
+  } else {
+    const out = h('div', {className:'card', style:'padding:0;overflow:hidden'});
+    const bar = h('div', {className:'output-bar'});
+    bar.appendChild(h('span', {}, 'Statistical Output — ' + fmts + ' · ' + tbls));
+    out.appendChild(bar);
+    out.appendChild(h('pre', {className:'output-content'}, state.results));
+
+    // Export bar
+    const exportBar = h('div', {className:'export-bar'});
+    exportBar.appendChild(h('label', {}, '⬇ Export as:'));
+    const btnGroup = h('div', {className:'export-btn-group'});
+
+    const exports = [
+      {fmt:'pdf',  cls:'pdf-btn',  icon:'🖨', label:'Print / PDF'},
+      {fmt:'word', cls:'word-btn', icon:'📄', label:'Word (.rtf)'},
+      {fmt:'txt',  cls:'txt-btn',  icon:'📝', label:'Plain Text'},
+      {fmt:'html', cls:'html-btn', icon:'🌐', label:'HTML'},
+      {fmt:'md',   cls:'md-btn',   icon:'#', label:'Markdown'},
+    ];
+    exports.forEach(({fmt,cls,icon,label}) => {
+      const b = h('button', {className:`export-fmt-btn ${cls}`}, icon+' '+label);
+      b.onclick = () => exportResult(fmt);
+      btnGroup.appendChild(b);
+    });
+    exportBar.appendChild(btnGroup);
+    exportBar.appendChild(h('span', {style:'font-size:11px;color:#9ca3af;margin-left:auto'}, 'Highlight your preferred sections before exporting'));
+    out.appendChild(exportBar);
+    div.appendChild(out);
+  }
+  return div;
+}
+
+// ===================== RUN ANALYSIS =====================
+async function runAnalysis() {
+  goTo('results');
+  state.analyzing = true;
+  state.results = '';
+  render();
+
+  const dataStr = state.data.length > 0
+    ? `Dataset: ${state.fileName} — ${state.data.length} rows × ${state.columns.length} columns\nColumns: ${state.columns.join(', ')}\nFirst 5 rows:\n${JSON.stringify(state.data.slice(0,5), null, 2)}`
+    : state.fileName
+      ? `File uploaded: ${state.fileName} (binary/proprietary format — use codebook for variable descriptions)`
+      : 'No dataset uploaded';
+
+  const styleMap = {clear:'clear, plain language',academic:'formal academic style',technical:'technical expert style',journalist:'journalist/lay audience style'};
+
+  const prompt = `You are StatLab TIA — an expert statistical analysis platform. Perform a comprehensive statistical analysis.
+
+DATASET:
+${dataStr}
+
+CODEBOOK & QUESTIONNAIRE:
+${state.codebook.join('\n') || '(none provided)'}${state.questionnaireText ? '\nQuestionnaire:\n'+state.questionnaireText : ''}
+
+RESEARCH CONTEXT:
+Topic: ${state.research.topic || '(not specified)'}
+Research Questions: ${state.research.questions || '(not specified)'}
+Hypotheses: ${state.research.hypothesis || '(not specified)'}
+Methodology: ${state.research.methodology || '(not specified)'}
+Academic Level: ${state.research.level}
+
+ANALYSIS:
+Mode: ${state.analysis.decisionMode === 'claude' ? 'Claude selects most appropriate tests' : 'User-specified'}
+${state.analysis.decisionMode === 'user' ? `Descriptive: ${state.analysis.descriptive.join(', ') || 'none'}\nInferential: ${state.analysis.inferential.join(', ') || 'none'}\nAdvanced: ${state.analysis.advanced.join(', ') || 'none'}` : ''}
+
+OUTPUT FORMAT:
+Citation Format(s): ${state.output.format.join(', ').toUpperCase()}
+Table Style(s): ${state.output.tableStyle.join(', ').toUpperCase()}
+APA Table Format(s): ${state.output.apaTableFormat.join(', ')}
+Chart Style(s): ${state.output.includeCharts ? state.output.chartStyle.join(', ') : 'N/A — tables only'}
+Interpretation: ${state.output.withInterpretation ? 'Yes — ' + (styleMap[state.output.interpretationStyle] || 'clear language') : 'No — tables only'}
+Include Charts: ${state.output.includeCharts ? 'Yes — describe charts for each result' : 'No'}
+
+Generate a full, professional statistical analysis report including:
+1. Introduction & analysis approach overview
+2. Descriptive statistics section (formatted tables)
+3. Inferential/advanced statistical results (formatted per selected style)
+4. ${state.output.withInterpretation ? 'Written interpretation of each result in ' + (styleMap[state.output.interpretationStyle] || 'clear language') : 'Tables only — no written narrative'}
+5. ${state.output.includeCharts ? 'Chart/graph descriptions for each result' : ''}
+6. Summary of key findings
+7. Limitations and recommendations
+
+Format tables per the selected citation and table styles. Use real calculations where possible. If data is absent, show example output and indicate this clearly.`;
+
+  try {
+    const safeKey = ''; // Key is now handled server-side
+    const response = await fetch('/api/analyze', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 8000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    if (!response.ok) {
+      const errData = await response.json().catch(() => ({}));
+      const msg = errData.error?.message || `HTTP ${response.status}`;
+      throw new Error(msg);
+    }
+
+    const data = await response.json();
+    state.results = data.content?.map(b => b.type === 'text' ? b.text : '').join('') || 'No results returned.';
+  } catch(err) {
+    state.results = `Error running analysis: ${err.message}\n\nTroubleshooting:\n• Make sure your API key is correct (starts with sk-ant-)\n• Check that your API key has sufficient credits\n• Note: Browser CORS policies may block direct API calls from some environments. If this error persists, try running the dashboard from a local server or use the Claude.ai artifact environment.`;
+  }
+
+  state.analyzing = false;
+  render();
+}
+
+// ===================== MAIN RENDER =====================
+function render() {
+  // Update nav buttons
+  const btns = document.querySelectorAll('#main-nav .nav-btn');
+  const tabIds = ['upload','questionnaire','research','analysis','output','results'];
+  tabIds.forEach((id, i) => {
+    if (btns[i*2]) btns[i*2].classList.toggle('active', id === state.activeTab);
+  });
+
+  const main = document.getElementById('app-main');
+  main.innerHTML = '';
+  let section;
+  switch(state.activeTab) {
+    case 'upload': section = renderUpload(); break;
+    case 'questionnaire': section = renderQuestionnaire(); break;
+    case 'research': section = renderResearch(); break;
+    case 'analysis': section = renderAnalysis(); break;
+    case 'output': section = renderOutput(); break;
+    case 'results': section = renderResults(); break;
+    default: section = renderUpload();
+  }
+  main.appendChild(section);
+}
+
+// Init
+render();
+</script>
+</body>
+</html>
